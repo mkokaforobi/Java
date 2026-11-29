@@ -1,4 +1,3 @@
-
 import java.time.LocalDate;
 
 public class Entry {
@@ -29,5 +28,13 @@ public class Entry {
 
     public LocalDate getDateCreated() {
         return dateCreated;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setBody(String body) {
+        this.body = body;
     }
 }

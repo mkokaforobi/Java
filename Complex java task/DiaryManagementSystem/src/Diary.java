@@ -110,4 +110,25 @@ public class Diary {
     }
 
 
+    public boolean updateEntry(int id, String newTitle, String newBody) {
+
+        for (Entry entry : entries) {
+
+            if (entry.getId() == id) {
+
+                entry.setTitle(newTitle);
+                entry.setBody(newBody);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+
 }
