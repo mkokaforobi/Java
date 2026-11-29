@@ -1,0 +1,139 @@
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DiaryTest {
+
+    private Diary diary;
+
+    @BeforeEach
+    void setUp() {
+        diary = new Diary("Mk", "1234");
+    }
+
+    @Test
+    void testThatDiaryCanBeCreated() {
+        assertNotNull(diary);
+    }
+
+    @Test
+    void testThatNewDiaryIsEmpty() {
+        assertEquals(0, diary.getEntries().size());
+    }
+
+
+    @Test
+    void testThatICanAddEntryToDiary() {
+        diary.createEntry("My First Day", "Today I started learning Java");
+
+        assertEquals(1, diary.getEntries().size());
+    }
+
+
+
+    @Test
+    void testThatDiaryCanBeLocked() {
+        diary.lockDiary();
+        assertTrue(diary.isLocked());
+    }
+
+
+
+    @Test
+    void testThatDiaryCanBeUnlockedWithCorrectPassword() {
+
+        diary.lockDiary();
+        diary.unlockDiary("1234");
+        assertFalse(diary.isLocked());
+    }
+
+
+
+    @Test
+    void testThatDiaryLocksAfterThreeWrongAttempts() {
+
+        diary.lockDiary();
+
+        diary.unlockDiary("1111");
+        diary.unlockDiary("2222");
+        diary.unlockDiary("3333");
+
+        assertTrue(diary.isLocked());
+    }
+
+
+
+    @Test
+    void testThatSuccessfulUnlockResetsFailedAttempts() {
+
+        diary.lockDiary();
+
+        diary.unlockDiary("1111");
+        diary.unlockDiary("1234");
+
+        assertEquals(0, diary.getFailedAttempts());
+    }
+
+
+
+    @Test
+    void testThatDiaryPasswordCanBeChanged() {
+
+        diary.changePassword("1234", "5678");
+
+        diary.lockDiary();
+        diary.unlockDiary("5678");
+
+        assertFalse(diary.isLocked());
+    }
+
+
+    @Test
+    void testThatWrongOldPasswordCannotChangePassword() {
+
+        diary.changePassword("9999", "5678");
+
+        diary.lockDiary();
+        diary.unlockDiary("5678");
+
+        assertTrue(diary.isLocked());
+    }
+
+    @Test
+    void testThatDiaryCanFindEntryByKeyword() {
+        diary.createEntry("My First Day", "Today I started learning Java");
+
+        assertEquals(1, diary.findEntriesByKeyword("Java").size());
+    }
+
+
+    @Test
+    void testThatDiaryCanFindEntryByDate() {
+        diary.createEntry("My First Day", "Today I started learning Java");
+
+        assertEquals(1, diary.findEntriesByDate(LocalDate.now()).size());
+    }
+
+
+
+    @Test
+    void testThatDiaryEntryCanBeUpdated() {
+        diary.createEntry("My First Day", "Today I started learning Java");
+
+        boolean result = diary.updateEntry(1, "My First Day at Semicolon",
+                "Today I started learning software engineering");
+
+        assertTrue(result);
+        assertEquals("My First Day at Semicolon", diary.getEntries().get(0).getTitle());
+        assertEquals("Today I started learning software engineering",
+                diary.getEntries().get(0).getBody());
+    }
+
+
+
+
+
+}
