@@ -1,11 +1,12 @@
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class DiaryTest {
+public class DiaryTest {
 
     private Diary diary;
 
@@ -24,7 +25,6 @@ class DiaryTest {
         assertEquals(0, diary.getEntries().size());
     }
 
-
     @Test
     void testThatICanAddEntryToDiary() {
         diary.createEntry("My First Day", "Today I started learning Java");
@@ -32,29 +32,23 @@ class DiaryTest {
         assertEquals(1, diary.getEntries().size());
     }
 
-
-
     @Test
     void testThatDiaryCanBeLocked() {
         diary.lockDiary();
+
         assertTrue(diary.isLocked());
     }
 
-
-
     @Test
     void testThatDiaryCanBeUnlockedWithCorrectPassword() {
-
         diary.lockDiary();
         diary.unlockDiary("1234");
+
         assertFalse(diary.isLocked());
     }
 
-
-
     @Test
     void testThatDiaryLocksAfterThreeWrongAttempts() {
-
         diary.lockDiary();
 
         diary.unlockDiary("1111");
@@ -62,13 +56,11 @@ class DiaryTest {
         diary.unlockDiary("3333");
 
         assertTrue(diary.isLocked());
+        assertEquals(3, diary.getFailedAttempts());
     }
-
-
 
     @Test
     void testThatSuccessfulUnlockResetsFailedAttempts() {
-
         diary.lockDiary();
 
         diary.unlockDiary("1111");
@@ -77,11 +69,8 @@ class DiaryTest {
         assertEquals(0, diary.getFailedAttempts());
     }
 
-
-
     @Test
     void testThatDiaryPasswordCanBeChanged() {
-
         diary.changePassword("1234", "5678");
 
         diary.lockDiary();
@@ -90,10 +79,8 @@ class DiaryTest {
         assertFalse(diary.isLocked());
     }
 
-
     @Test
     void testThatWrongOldPasswordCannotChangePassword() {
-
         diary.changePassword("9999", "5678");
 
         diary.lockDiary();
@@ -103,12 +90,21 @@ class DiaryTest {
     }
 
     @Test
+    void testThatDiaryCanFindEntryById() {
+        diary.createEntry("My First Day", "Today I started learning Java");
+
+        Entry foundEntry = diary.findEntryById(1);
+
+        assertNotNull(foundEntry);
+        assertEquals("My First Day", foundEntry.getTitle());
+    }
+
+    @Test
     void testThatDiaryCanFindEntryByKeyword() {
         diary.createEntry("My First Day", "Today I started learning Java");
 
         assertEquals(1, diary.findEntriesByKeyword("Java").size());
     }
-
 
     @Test
     void testThatDiaryCanFindEntryByDate() {
@@ -117,24 +113,44 @@ class DiaryTest {
         assertEquals(1, diary.findEntriesByDate(LocalDate.now()).size());
     }
 
-
-
     @Test
     void testThatDiaryEntryCanBeUpdated() {
         diary.createEntry("My First Day", "Today I started learning Java");
 
-        boolean result = diary.updateEntry(1, "My First Day at Semicolon",
-                "Today I started learning software engineering");
+        boolean result = diary.updateEntry(
+                1,
+                "My First Day at Semicolon",
+                "Today I started learning software engineering"
+        );
 
         assertTrue(result);
         assertEquals("My First Day at Semicolon", diary.getEntries().get(0).getTitle());
-        assertEquals("Today I started learning software engineering",
-                diary.getEntries().get(0).getBody());
+        assertEquals(
+                "Today I started learning software engineering",
+                diary.getEntries().get(0).getBody()
+        );
     }
 
+    @Test
+    void testThatDiaryEntryCanBeDeleted() {
+        diary.createEntry("My First Day", "Today I started learning Java");
 
+        boolean result = diary.deleteEntry(1);
 
+        assertTrue(result);
+        assertEquals(0, diary.getEntries().size());
+    }
 
+    @Test
+    void testThatDeletedEntryCanBeRecovered() {
+        diary.createEntry("My First Day", "Today I started learning Java");
 
+        diary.deleteEntry(1);
 
+        boolean result = diary.recoverEntry(1);
+
+        assertTrue(result);
+        assertEquals(1, diary.getEntries().size());
+        assertEquals("My First Day", diary.getEntries().get(0).getTitle());
+    }
 }

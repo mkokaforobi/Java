@@ -1,9 +1,10 @@
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class DiariesTest {
+public class DiariesTest {
 
     private Diaries diaries;
 
@@ -24,8 +25,6 @@ class DiariesTest {
         assertEquals(1, diaries.getDiaries().size());
     }
 
-
-
     @Test
     void testThatDiaryCanBeFoundByUsername() {
         diaries.createDiary("Ada", "1234");
@@ -36,7 +35,6 @@ class DiariesTest {
         assertNotNull(foundDiary);
         assertEquals("Mk", foundDiary.getUsername());
     }
-
 
     @Test
     void testThatDiaryCanBeDeleted() {
@@ -49,5 +47,4 @@ class DiariesTest {
         assertEquals(1, diaries.getDiaries().size());
         assertNull(diaries.findDiaryByUsername("Ada"));
     }
-
 }

@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,7 +8,6 @@ public class Diaries {
 
     public Diaries() {
         diaries = new ArrayList<>();
-
     }
 
     public void createDiary(String username, String password) {
@@ -19,11 +19,8 @@ public class Diaries {
         return diaries;
     }
 
-
     public Diary findDiaryByUsername(String username) {
-
         for (Diary diary : diaries) {
-
             if (diary.getUsername().equals(username)) {
                 return diary;
             }
@@ -32,21 +29,14 @@ public class Diaries {
         return null;
     }
 
-
     public boolean deleteDiary(String username) {
-
-        for (int diary = 0; diary < diaries.size(); diary++) {
-
-            if (diaries.get(diary).getUsername().equals(username)) {
-
-                diaries.remove(diary);
-
+        for (int i = 0; i < diaries.size(); i++) {
+            if (diaries.get(i).getUsername().equals(username)) {
+                diaries.remove(i);
                 return true;
             }
         }
 
         return false;
     }
-
-
 }
