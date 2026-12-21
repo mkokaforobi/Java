@@ -1,5 +1,6 @@
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -35,27 +36,36 @@ public class MainApplication {
                     System.out.print("Enter password: ");
                     String password = input.nextLine();
 
-                    diaries.createDiary(username, password);
+                    try {
+                        diaries.createDiary(username, password);
 
-                    Diary newDiary = diaries.findDiaryByUsername(username);
-                    newDiary.lockDiary();
+                        Diary newDiary = diaries.findDiaryByUsername(username);
+                        newDiary.lockDiary();
 
-                    System.out.println("Diary created successfully.");
+                        System.out.println("Diary created successfully.");
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
                     break;
 
                 case 2:
                     System.out.print("Enter username: ");
                     String searchUsername = input.nextLine();
 
-                    Diary diary = diaries.findDiaryByUsername(searchUsername);
+                    try {
+                        Diary diary = diaries.findDiaryByUsername(searchUsername);
 
-                    if (diary == null) {
-                        System.out.println("Diary not found.");
-                    } else {
-                        System.out.print("Enter password: ");
-                        String enteredPassword = input.nextLine();
+                        if (diary == null) {
+                            System.out.println("Diary not found.");
+                            break;
+                        }
 
                         if (diary.isLocked()) {
+
+                            System.out.print("Enter password: ");
+                            String enteredPassword = input.nextLine();
+
                             diary.unlockDiary(enteredPassword);
                         }
 
@@ -63,13 +73,14 @@ public class MainApplication {
                             System.out.println("Diary unlocked successfully.");
                             showDiaryMenu(input, diary);
                         } else {
-                            System.out.println("""
-                                    Incorrect password or diary locked.
-                                    """);
+                            System.out.println("Incorrect password or diary locked.");
                             System.out.println(
                                     "Failed attempts: " + diary.getFailedAttempts()
                             );
                         }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -77,10 +88,15 @@ public class MainApplication {
                     System.out.print("Enter username of diary to delete: ");
                     String deleteUsername = input.nextLine();
 
-                    if (diaries.deleteDiary(deleteUsername)) {
-                        System.out.println("Diary deleted successfully.");
-                    } else {
-                        System.out.println("Diary not found.");
+                    try {
+                        if (diaries.deleteDiary(deleteUsername)) {
+                            System.out.println("Diary deleted successfully.");
+                        } else {
+                            System.out.println("Diary not found.");
+                        }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -129,21 +145,30 @@ public class MainApplication {
                     System.out.print("Enter entry body: ");
                     String body = input.nextLine();
 
-                    diary.createEntry(title, body);
+                    try {
+                        diary.createEntry(title, body);
+                        System.out.println("Entry added successfully.");
 
-                    System.out.println("Entry added successfully.");
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
                     break;
 
                 case 2:
                     System.out.print("Enter entry ID: ");
                     int entryId = readInt(input);
 
-                    Entry foundEntry = diary.findEntryById(entryId);
+                    try {
+                        Entry foundEntry = diary.findEntryById(entryId);
 
-                    if (foundEntry != null) {
-                        displayEntry(foundEntry);
-                    } else {
-                        System.out.println("Entry not found.");
+                        if (foundEntry != null) {
+                            displayEntry(foundEntry);
+                        } else {
+                            System.out.println("Entry not found.");
+                        }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -151,15 +176,20 @@ public class MainApplication {
                     System.out.print("Enter keyword: ");
                     String keyword = input.nextLine();
 
-                    List<Entry> keywordResults =
-                            diary.findEntriesByKeyword(keyword);
+                    try {
+                        List<Entry> keywordResults =
+                                diary.findEntriesByKeyword(keyword);
 
-                    if (keywordResults.isEmpty()) {
-                        System.out.println("No matching entries found.");
-                    } else {
-                        for (Entry entry : keywordResults) {
-                            displayEntry(entry);
+                        if (keywordResults.isEmpty()) {
+                            System.out.println("No matching entries found.");
+                        } else {
+                            for (Entry entry : keywordResults) {
+                                displayEntry(entry);
+                            }
                         }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -181,8 +211,8 @@ public class MainApplication {
                             }
                         }
 
-                    } catch (Exception e) {
-                        System.out.println("Invalid date format.");
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Invalid date format. Use yyyy-MM-dd.");
                     }
                     break;
 
@@ -196,10 +226,15 @@ public class MainApplication {
                     System.out.print("Enter new body: ");
                     String newBody = input.nextLine();
 
-                    if (diary.updateEntry(updateId, newTitle, newBody)) {
-                        System.out.println("Entry updated successfully.");
-                    } else {
-                        System.out.println("Entry not found.");
+                    try {
+                        if (diary.updateEntry(updateId, newTitle, newBody)) {
+                            System.out.println("Entry updated successfully.");
+                        } else {
+                            System.out.println("Entry not found.");
+                        }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -207,10 +242,15 @@ public class MainApplication {
                     System.out.print("Enter entry ID to delete: ");
                     int deleteId = readInt(input);
 
-                    if (diary.deleteEntry(deleteId)) {
-                        System.out.println("Entry deleted successfully.");
-                    } else {
-                        System.out.println("Entry not found.");
+                    try {
+                        if (diary.deleteEntry(deleteId)) {
+                            System.out.println("Entry deleted successfully.");
+                        } else {
+                            System.out.println("Entry not found.");
+                        }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -218,10 +258,15 @@ public class MainApplication {
                     System.out.print("Enter entry ID to recover: ");
                     int recoverId = readInt(input);
 
-                    if (diary.recoverEntry(recoverId)) {
-                        System.out.println("Entry recovered successfully.");
-                    } else {
-                        System.out.println("Deleted entry not found.");
+                    try {
+                        if (diary.recoverEntry(recoverId)) {
+                            System.out.println("Entry recovered successfully.");
+                        } else {
+                            System.out.println("Deleted entry not found.");
+                        }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -232,10 +277,15 @@ public class MainApplication {
                     System.out.print("Enter new password: ");
                     String newPassword = input.nextLine();
 
-                    if (diary.changePassword(oldPassword, newPassword)) {
-                        System.out.println("Password changed successfully.");
-                    } else {
-                        System.out.println("Incorrect old password.");
+                    try {
+                        if (diary.changePassword(oldPassword, newPassword)) {
+                            System.out.println("Password changed successfully.");
+                        } else {
+                            System.out.println("Incorrect old password.");
+                        }
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
@@ -265,8 +315,10 @@ public class MainApplication {
     public static int readInt(Scanner input) {
 
         while (true) {
+
             try {
                 return Integer.parseInt(input.nextLine());
+
             } catch (NumberFormatException e) {
                 System.out.print("Please enter a valid number: ");
             }

@@ -9,6 +9,19 @@ public class Entry {
     private LocalDate dateCreated;
 
     public Entry(int id, String title, String body) {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException("Entry ID must be positive.");
+        }
+
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Entry title cannot be empty.");
+        }
+
+        if (body == null || body.isBlank()) {
+            throw new IllegalArgumentException("Entry body cannot be empty.");
+        }
+
         this.id = id;
         this.title = title;
         this.body = body;
@@ -32,10 +45,20 @@ public class Entry {
     }
 
     public void setTitle(String title) {
+
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Entry title cannot be empty.");
+        }
+
         this.title = title;
     }
 
     public void setBody(String body) {
+
+        if (body == null || body.isBlank()) {
+            throw new IllegalArgumentException("Entry body cannot be empty.");
+        }
+
         this.body = body;
     }
 }

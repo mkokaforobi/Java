@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DiariesTest {
+class DiariesTest {
 
     private Diaries diaries;
 
@@ -46,5 +46,37 @@ public class DiariesTest {
         assertTrue(result);
         assertEquals(1, diaries.getDiaries().size());
         assertNull(diaries.findDiaryByUsername("Ada"));
+    }
+
+    // NEGATIVE TESTS
+
+    @Test
+    void testThatDiaryCannotBeCreatedWithDuplicateUsername() {
+        diaries.createDiary("Ada", "1234");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            diaries.createDiary("Ada", "5678");
+        });
+    }
+
+    @Test
+    void testThatDiaryCannotBeCreatedWithEmptyPassword() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diaries.createDiary("Ada", "");
+        });
+    }
+
+    @Test
+    void testThatDiaryCannotBeFoundWithEmptyUsername() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diaries.findDiaryByUsername("");
+        });
+    }
+
+    @Test
+    void testThatDiaryCannotBeDeletedWithEmptyUsername() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diaries.deleteDiary("");
+        });
     }
 }

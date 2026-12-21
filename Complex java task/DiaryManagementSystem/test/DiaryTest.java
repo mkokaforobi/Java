@@ -67,6 +67,7 @@ public class DiaryTest {
         diary.unlockDiary("1234");
 
         assertEquals(0, diary.getFailedAttempts());
+        assertFalse(diary.isLocked());
     }
 
     @Test
@@ -81,7 +82,9 @@ public class DiaryTest {
 
     @Test
     void testThatWrongOldPasswordCannotChangePassword() {
-        diary.changePassword("9999", "5678");
+        boolean result = diary.changePassword("9999", "5678");
+
+        assertFalse(result);
 
         diary.lockDiary();
         diary.unlockDiary("5678");
@@ -124,7 +127,12 @@ public class DiaryTest {
         );
 
         assertTrue(result);
-        assertEquals("My First Day at Semicolon", diary.getEntries().get(0).getTitle());
+
+        assertEquals(
+                "My First Day at Semicolon",
+                diary.getEntries().get(0).getTitle()
+        );
+
         assertEquals(
                 "Today I started learning software engineering",
                 diary.getEntries().get(0).getBody()
@@ -152,5 +160,51 @@ public class DiaryTest {
         assertTrue(result);
         assertEquals(1, diary.getEntries().size());
         assertEquals("My First Day", diary.getEntries().get(0).getTitle());
+    }
+
+    // NEGATIVE TESTS
+
+    @Test
+    void testThatDiaryCannotBeCreatedWithEmptyUsername() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Diary("", "1234");
+        });
+    }
+
+    @Test
+    void testThatEntryCannotBeCreatedWithEmptyTitle() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diary.createEntry("", "Today I started learning Java");
+        });
+    }
+
+    @Test
+    void testThatDiaryCannotFindEntryWithEmptyKeyword() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diary.findEntriesByKeyword("");
+        });
+    }
+
+    @Test
+    void testThatDiaryCannotFindEntryWithInvalidId() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diary.findEntryById(0);
+        });
+    }
+
+    @Test
+    void testThatLockedDiaryCannotAcceptNewEntry() {
+        diary.lockDiary();
+
+        assertThrows(IllegalStateException.class, () -> {
+            diary.createEntry("My First Day", "Today I started learning Java");
+        });
+    }
+
+    @Test
+    void testThatDiaryCannotChangePasswordWithEmptyNewPassword() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            diary.changePassword("1234", "");
+        });
     }
 }
