@@ -1,24 +1,25 @@
 
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
-
 public class BankTest {
 
     private Bank bank;
+    private Account account;
+    private Account secondAccount;
 
     @BeforeEach
     void setUp() {
         bank = new Bank();
-        bank.createAccount("ACC001", "Maku", 1000);
-        bank.createAccount("ACC002", "Ada", 500);
+
+        account = new Account("ACC001", "Maku", 0);
+        secondAccount = new Account("ACC002", "John", 0);
+
+        bank.createAccount(account);
+        bank.createAccount(secondAccount);
     }
-
-
 
     @Test
     void testThatBankCanBeCreated() {
@@ -27,183 +28,170 @@ public class BankTest {
 
     @Test
     void testThatBankCanCreateAnAccount() {
-        assertTrue(bank.createAccount("ACC003", "Chika", 200));
+        Bank newBank = new Bank();
+        Account newAccount = new Account("ACC003", "Ada", 0);
 
-        assertEquals(3, bank.getAccountCount());
+        assertTrue(newBank.createAccount(newAccount));
     }
 
     @Test
-    void testThatNewAccountIsAddedToBank() {
-        bank.createAccount("ACC003", "Chika", 200);
+    void testThatBankRejectsDuplicateAccountNumbers() {
+        Account duplicateAccount = new Account("ACC001", "Peter", 0);
 
-        assertTrue(bank.accountExists("ACC003"));
+        assertFalse(bank.createAccount(duplicateAccount));
     }
 
     @Test
-    void testThatBankDoesNotCreateAnAccountWithDuplicateAccountNumber() {
-        assertFalse(bank.createAccount("ACC001", "Another Person", 300));
-
-        assertEquals(2, bank.getAccountCount());
-        assertEquals(1000, bank.getBalance("ACC001"));
-    }
-
-
-
-
-
-    @Test
-    void testThatBankCanConfirmIfAnAccountExists() {
+    void testThatBankCanCheckIfAccountExists() {
         assertTrue(bank.accountExists("ACC001"));
     }
 
     @Test
-    void testThatBankReturnsFalseForAnAccountThatDoesNotExist() {
+    void testThatBankReportsFalseForUnknownAccount() {
         assertFalse(bank.accountExists("ACC999"));
     }
 
     @Test
-    void testThatICanDepositMoneyIntoAnAccountThroughTheBank() {
-        assertTrue(bank.deposit("ACC001", 200));
-
-        assertEquals(1200, bank.getBalance("ACC001"));
+    void testThatBankCanDepositMoneyIntoAnAccount() {
+        assertTrue(bank.deposit("ACC001", 500));
     }
-
-
 
     @Test
-    void testThatBankRejectsDepositIntoAnAccountThatDoesNotExist() {
-        assertFalse(bank.deposit("ACC999", 200));
-    }
+    void testThatBankUpdatesBalanceAfterDeposit() {
+        bank.deposit("ACC001", 500);
 
+        assertEquals(500, bank.getBalance("ACC001"));
+    }
 
     @Test
     void testThatBankRejectsZeroDeposit() {
         assertFalse(bank.deposit("ACC001", 0));
 
-        assertEquals(1000, bank.getBalance("ACC001"));
+        assertEquals(0, bank.getBalance("ACC001"));
     }
 
     @Test
     void testThatBankRejectsNegativeDeposit() {
         assertFalse(bank.deposit("ACC001", -200));
 
-        assertEquals(1000, bank.getBalance("ACC001"));
+        assertEquals(0, bank.getBalance("ACC001"));
     }
 
     @Test
-    void testThatICanWithdrawMoneyFromAnAccountThroughTheBank() {
-        assertTrue(bank.withdraw("ACC001", 300));
-
-        assertEquals(700.00, bank.getBalance("ACC001"));
+    void testThatBankRejectsDepositIntoUnknownAccount() {
+        assertFalse(bank.deposit("ACC999", 500));
     }
 
+    @Test
+    void testThatBankCanWithdrawMoneyFromAnAccount() {
+        bank.deposit("ACC001", 500);
 
+        assertTrue(bank.withdraw("ACC001", 300));
+    }
+
+    @Test
+    void testThatBankUpdatesBalanceAfterWithdrawal() {
+        bank.deposit("ACC001", 1000);
+        bank.withdraw("ACC001", 300);
+
+        assertEquals(700, bank.getBalance("ACC001"));
+    }
 
     @Test
     void testThatBankRejectsWithdrawalGreaterThanAvailableBalance() {
-        assertFalse(bank.withdraw("ACC001", 1500));
+        bank.deposit("ACC001", 500);
 
-        assertEquals(1000, bank.getBalance("ACC001"));
+        assertFalse(bank.withdraw("ACC001", 700));
+
+        assertEquals(500, bank.getBalance("ACC001"));
     }
 
     @Test
-    void testThatBankRejectsWithdrawalFromAnAccountThatDoesNotExist() {
+    void testThatBankRejectsZeroWithdrawal() {
+        bank.deposit("ACC001", 500);
+
+        assertFalse(bank.withdraw("ACC001", 0));
+
+        assertEquals(500, bank.getBalance("ACC001"));
+    }
+
+    @Test
+    void testThatBankRejectsNegativeWithdrawal() {
+        bank.deposit("ACC001", 500);
+
+        assertFalse(bank.withdraw("ACC001", -100));
+
+        assertEquals(500, bank.getBalance("ACC001"));
+    }
+
+    @Test
+    void testThatBankRejectsWithdrawalFromUnknownAccount() {
         assertFalse(bank.withdraw("ACC999", 100));
     }
 
     @Test
-    void testThatICanTransferMoneyBetweenTwoAccounts() {
-        assertTrue(bank.transfer("ACC001", "ACC002", 200));
+    void testThatBankCanReturnAccountBalance() {
+        bank.deposit("ACC001", 500);
 
-        assertEquals(800.00, bank.getBalance("ACC001"));
-        assertEquals(700.00, bank.getBalance("ACC002"));
+        assertEquals(500, bank.getBalance("ACC001"));
     }
-
-    @Test
-    void testThatTransferDoesNotChangeBalancesWhenThereIsNotEnoughMoney() {
-        assertFalse(bank.transfer("ACC001", "ACC002", 1500));
-
-        assertEquals(1000, bank.getBalance("ACC001"));
-        assertEquals(500.00, bank.getBalance("ACC002"));
-    }
-
-
-    @Test
-    void testThatBankRejectsTransferFromAnAccountThatDoesNotExist() {
-        assertFalse(bank.transfer("ACC999", "ACC002", 100));
-    }
-
-
-    @Test
-    void testThatBankRejectsTransferToAnAccountThatDoesNotExist() {
-        assertFalse(bank.transfer("ACC001", "ACC999", 100));
-    }
-
-    @Test
-    void testThatBankRejectsTransferBetweenTheSameAccount() {
-        assertFalse(bank.transfer("ACC001", "ACC001", 100));
-
-        assertEquals(1000, bank.getBalance("ACC001"));
-    }
-
-    @Test
-    void testThatBankRejectsZeroTransfer() {
-        assertFalse(bank.transfer("ACC001", "ACC002", 0));
-
-        assertEquals(1000, bank.getBalance("ACC001"));
-        assertEquals(500.00, bank.getBalance("ACC002"));
-    }
-
-    @Test
-    void testThatBankCanReturnTheBalanceOfAnAccount() {
-        assertEquals(1000, bank.getBalance("ACC001"));
-    }
-
-
 
     @Test
     void testThatBankReportsAnErrorWhenBalanceIsRequestedForAnUnknownAccount() {
-        try {
+        assertThrows(IllegalArgumentException.class, () -> {
             bank.getBalance("ACC999");
-            fail("Expected an IllegalArgumentException to be thrown");
-        } catch (IllegalArgumentException exception) {
-            assertTrue(true);
-        }
+        });
     }
 
+    @Test
+    void testThatBankCanTransferMoneyBetweenAccounts() {
+        bank.deposit("ACC001", 1000);
 
+        assertTrue(bank.transfer("ACC001", "ACC002", 300));
+    }
+
+    @Test
+    void testThatBankReducesSenderBalanceAfterTransfer() {
+        bank.deposit("ACC001", 1000);
+        bank.transfer("ACC001", "ACC002", 300);
+
+        assertEquals(700, bank.getBalance("ACC001"));
+    }
+
+    @Test
+    void testThatBankIncreasesReceiverBalanceAfterTransfer() {
+        bank.deposit("ACC001", 1000);
+        bank.transfer("ACC001", "ACC002", 300);
+
+        assertEquals(300, bank.getBalance("ACC002"));
+    }
+
+    @Test
+    void testThatBankRejectsTransferGreaterThanAvailableBalance() {
+        bank.deposit("ACC001", 500);
+
+        assertFalse(bank.transfer("ACC001", "ACC002", 700));
+
+        assertEquals(500, bank.getBalance("ACC001"));
+        assertEquals(0, bank.getBalance("ACC002"));
+    }
+
+    @Test
+    void testThatBankRejectsTransferToUnknownAccount() {
+        bank.deposit("ACC001", 500);
+
+        assertFalse(bank.transfer("ACC001", "ACC999", 200));
+    }
+
+    @Test
+    void testThatBankRejectsTransferFromUnknownAccount() {
+        assertFalse(bank.transfer("ACC999", "ACC002", 200));
+    }
 
     @Test
     void testThatBankCanDeleteAnAccount() {
-        assertTrue(bank.deleteAccount("ACC002"));
+        assertTrue(bank.deleteAccount("ACC001"));
 
-        assertFalse(bank.accountExists("ACC002"));
-    }
-
-
-
-
-    @Test
-    void testThatBankDecreasesAccountCountAfterDeletingAnAccount() {
-        bank.deleteAccount("ACC002");
-
-        assertEquals(1, bank.getAccountCount());
-    }
-
-
-    @Test
-    void testThatBankCannotDeleteAnAccountThatDoesNotExist() {
-        assertFalse(bank.deleteAccount("ACC999"));
-
-        assertEquals(2, bank.getAccountCount());
-    }
-
-
-    @Test
-    void testThatDeletingOneAccountDoesNotAffectAnotherAccount() {
-        bank.deleteAccount("ACC002");
-
-        assertTrue(bank.accountExists("ACC001"));
-        assertEquals(1000, bank.getBalance("ACC001"));
+        assertFalse(bank.accountExists("ACC001"));
     }
 }

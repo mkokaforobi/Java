@@ -1,36 +1,32 @@
 
-
 public class Account {
 
-
-    private final String accountNumber;
-    private final String accountHolderName;
+    private String accountNumber;
+    private String accountHolderName;
     private int balance;
 
+    public Account(String accountNumber, String accountHolderName, int balance) {
 
-    public Account(String accountNumber, String accountHolderName, int openingBalance) {
-        if (accountNumber == null || accountNumber.isEmpty()) {
-            throw new IllegalArgumentException("Account number cannot be empty.");
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account number cannot be empty");
         }
 
-        if (accountHolderName == null || accountHolderName.isEmpty()) {
-            throw new IllegalArgumentException("Account holder name cannot be empty.");
+        if (accountHolderName == null || accountHolderName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account holder name cannot be empty");
         }
 
-        if (openingBalance < 0) {
-            throw new IllegalArgumentException("Opening balance cannot be negative.");
+        if (balance < 0) {
+            throw new IllegalArgumentException("Opening balance cannot be negative");
         }
 
-
-        this.accountNumber = accountNumber;
-        this.accountHolderName = accountHolderName;
-        this.balance = openingBalance;
+        this.accountNumber = accountNumber.trim();
+        this.accountHolderName = accountHolderName.trim();
+        this.balance = balance;
     }
 
     public String getAccountNumber() {
         return accountNumber;
     }
-
 
     public String getAccountHolderName() {
         return accountHolderName;
@@ -45,13 +41,9 @@ public class Account {
             return false;
         }
 
-
         balance += amount;
         return true;
     }
-
-
-
 
     public boolean withdraw(int amount) {
         if (amount <= 0 || amount > balance) {
@@ -61,7 +53,4 @@ public class Account {
         balance -= amount;
         return true;
     }
-
-
-
 }

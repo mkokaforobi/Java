@@ -1,22 +1,19 @@
 
-
 import java.util.ArrayList;
 
-
 public class Bank {
-    private final ArrayList<Account> accounts;
+
+    private ArrayList<Account> accounts;
 
     public Bank() {
         accounts = new ArrayList<>();
     }
 
-
-    public boolean createAccount(String accountNumber, String accountHolderName, int openingBalance) {
-        if (accountExists(accountNumber)) {
+    public boolean createAccount(Account account) {
+        if (account == null || accountExists(account.getAccountNumber())) {
             return false;
         }
 
-        Account account = new Account(accountNumber, accountHolderName, openingBalance);
         accounts.add(account);
         return true;
     }
@@ -35,10 +32,6 @@ public class Bank {
         return account.deposit(amount);
     }
 
-
-
-
-
     public boolean withdraw(String accountNumber, int amount) {
         Account account = findAccount(accountNumber);
 
@@ -53,33 +46,34 @@ public class Bank {
         Account account = findAccount(accountNumber);
 
         if (account == null) {
-            throw new IllegalArgumentException("Account does not exist.");
+            throw new IllegalArgumentException("Account does not exist");
         }
 
         return account.getBalance();
     }
 
-    public boolean transfer(String fromAccountNumber, String toAccountNumber, int amount) {
-        Account fromAccount = findAccount(fromAccountNumber);
-        Account toAccount = findAccount(toAccountNumber);
+    public boolean transfer(String senderAccountNumber,
+                            String receiverAccountNumber,
+                            int amount) {
 
-        if (fromAccount == null || toAccount == null) {
+        Account sender = findAccount(senderAccountNumber);
+        Account receiver = findAccount(receiverAccountNumber);
+
+        if (sender == null || receiver == null) {
             return false;
         }
 
-
-        if (fromAccountNumber.equals(toAccountNumber)) {
+        if (senderAccountNumber.equals(receiverAccountNumber)) {
             return false;
         }
 
-        if (amount <= 0 || amount > fromAccount.getBalance()) {
+        if (amount <= 0 || amount > sender.getBalance()) {
             return false;
         }
 
+        sender.withdraw(amount);
+        receiver.deposit(amount);
 
-
-        fromAccount.withdraw(amount);
-        toAccount.deposit(amount);
         return true;
     }
 
@@ -107,5 +101,4 @@ public class Bank {
 
         return null;
     }
-
 }
